@@ -109,7 +109,6 @@
         <table>
             <thead>
                 <tr>
-                    <th>Opphold ID</th>
                     <th>Kjæledyr</th>
                     <th>Eier</th>
                     <th>Rom</th>
@@ -122,7 +121,6 @@
             <tbody>
                 {% for stay in rows %}
                 <tr>
-                    <td>{{ stay.stay_id }}</td>
                     <td><strong>{{ stay.pet_name }}</strong></td>
                     <td>{{ stay.owner_name }}</td>
                     <td>
@@ -145,7 +143,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7">Ingen opphold registrert.</td>
+                    <td colspan="6">Ingen opphold registrert.</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -1,17 +1,12 @@
-from calendar import error
-from urllib import request
-
 from flask import Flask, render_template, request, redirect
-
 from datetime import date
-
 from mysql.connector import Error
-
-from database import get_stays
-import database
+from database import Database
 
 app = Flask(__name__)
 app.url_map.strict_slashes = False
+
+db = Database()
 
 @app.route("/")
 def index():
@@ -32,7 +27,7 @@ def about():
 @app.route("/stays")
 def stays():
     try:
-        rows = get_stays()
+        rows = db.get_stays()
 
     except Error:
         app.logger.exception("Database query failed")
@@ -46,7 +41,7 @@ def add_stay():
     # Bruker GET to open input field page:
     if request.method == "GET":
         return render_template(
-            "add_form.html", pets=database.get_pets(), rooms=database.get_rooms())
+            "add_form.html", pets=db.get_pets(), rooms=db.get_rooms())
 
     # Bruk POST til å hente data fra HTML-skjemaet:
     form = request.form
@@ -59,8 +54,8 @@ def add_stay():
     if not all([pet_id, room_id, check_in, check_out]):
         return render_template(
             "add_form.html",
-            pets=database.get_pets(),
-            rooms=database.get_rooms(),
+            pets=db.get_pets(),
+            rooms=db.get_rooms(),
             error="Alle feltene må fylles ut."
         ), 400
 
@@ -71,16 +66,16 @@ def add_stay():
     except ValueError:
         return render_template(
             "add_form.html",
-            pets=database.get_pets(),
-            rooms=database.get_rooms(),
+            pets=db.get_pets(),
+            rooms=db.get_rooms(),
             error="Ugyldig dato."
         ), 400
 
     if check_out_date <= check_in_date:
         return render_template(
             "add_form.html",
-            pets=database.get_pets(),
-            rooms=database.get_rooms(),
+            pets=db.get_pets(),
+            rooms=db.get_rooms(),
             error="Utsjekksdato må være etter innsjekksdato."
         ), 400
 
@@ -92,13 +87,28 @@ def add_stay():
     except ValueError:
         return render_template(
             "add_form.html",
-            pets=database.get_pets(),
-            rooms=database.get_rooms(),
+            pets=db.get_pets(),
+            rooms=db.get_rooms(),
             error="Ugyldig ID. Velg et kjæledyr og et rom fra listene."
         ), 400
 
+    # Kontrollere at kjæledyr og rom finnes
+    pets = db.get_pets()
+    rooms = db.get_rooms()
+
+    valid_pet_ids = {pet.pet_id for pet in pets}
+    valid_room_ids = {room.room_id for room in rooms}
+
+    if pet_id not in valid_pet_ids or room_id not in valid_room_ids:
+        return render_template(
+            "add_form.html",
+            pets=pets,
+            rooms=rooms,
+            error="Ugyldig valg av kjæledyr eller rom."
+        ), 400
+
     try:
-        result = database.add_stay(
+        result = db.add_stay(
             pet_id, room_id, check_in_date, check_out_date
         )
 
@@ -106,8 +116,8 @@ def add_stay():
         app.logger.exception("Failed to register stay")
         return render_template(
             "add_form.html",
-            pets=database.get_pets(),
-            rooms=database.get_rooms(),
+            pets=db.get_pets(),
+            rooms=db.get_rooms(),
             error="Kunne ikke registrere oppholdet."
         ), 503
 
@@ -116,8 +126,8 @@ def add_stay():
 
     return render_template(
         "add_form.html",
-        pets=database.get_pets(),
-        rooms=database.get_rooms(),
+        pets=db.get_pets(),
+        rooms=db.get_rooms(),
         error="Rommet er allerede opptatt i valgt periode."
     ), 409
 
@@ -126,13 +136,13 @@ def add_stay():
 @app.route("/edit/<int:stay_id>", methods=["GET", "POST"])
 def edit_stay(stay_id):
 
-    stay = database.get_stay(stay_id)
+    stay = db.get_stay(stay_id)
 
     if stay is None:
         return "Oppholdet ble ikke funnet.", 404
 
-    pets = database.get_pets()
-    rooms = database.get_rooms()
+    pets = db.get_pets()
+    rooms = db.get_rooms()
 
     # GET: Vise eksisterende opphold
     if request.method == "GET":
@@ -214,7 +224,7 @@ def edit_stay(stay_id):
 
     # Oppdatere oppholdet i databasen
     try:
-        result = database.update_stay(
+        result = db.update_stay(
             stay_id, pet_id, room_id, check_in_date, check_out_date
         )
 
@@ -243,16 +253,16 @@ def edit_stay(stay_id):
 
 @app.route("/delete/<int:stay_id>", methods=["POST"])
 def delete_stay(stay_id):
-        try:
-            deleted = database.delete_stay(stay_id)
+    try:
+        deleted = db.delete_stay(stay_id)
 
 
-        except Error:
-            app.logger.exception("Delete query failed")
-            return "Database unavailable", 503
+    except Error:
+        app.logger.exception("Delete query failed")
+        return "Database unavailable", 503
 
-        if not deleted:
-            return "Oppholdet ble ikke funnet.", 404
+    if not deleted:
+        return "Oppholdet ble ikke funnet.", 404
 
-        return redirect("/stays", code=303)
+    return redirect("/stays", code=303)
 
