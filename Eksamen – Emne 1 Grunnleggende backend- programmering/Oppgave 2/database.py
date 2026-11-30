@@ -151,3 +151,18 @@ def update_stay(stay_id, pet_id, room_id, check_in, check_out):
         connection.commit()
 
         return True
+
+def delete_stay(stay_id):
+    sql = (
+        'DELETE FROM stays '
+        'WHERE stay_id = %s'
+    )
+    params = (stay_id,)
+    with mysql.connector.connect(**DB_CONFIG) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(sql, params)
+            deleted = cursor.rowcount > 0
+
+        connection.commit()
+
+    return deleted

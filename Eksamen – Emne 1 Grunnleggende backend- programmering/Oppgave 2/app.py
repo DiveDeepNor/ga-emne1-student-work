@@ -239,3 +239,20 @@ def edit_stay(stay_id):
         rooms=rooms,
         error="Rommet er allerede opptatt i valgt periode."
     ), 409
+
+
+@app.route("/delete/<int:stay_id>", methods=["POST"])
+def delete_stay(stay_id):
+        try:
+            deleted = database.delete_stay(stay_id)
+
+
+        except Error:
+            app.logger.exception("Delete query failed")
+            return "Database unavailable", 503
+
+        if not deleted:
+            return "Oppholdet ble ikke funnet.", 404
+
+        return redirect("/stays", code=303)
+

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="no">
 <head>
@@ -18,13 +19,22 @@
             margin: auto;
         }
 
-        h1 {
-            margin-bottom: 5px;
+        .header {
+            background-color: #263b59;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
         }
 
-        .subtitle {
-            color: #718096;
-            margin-bottom: 30px;
+        .header h1 {
+            margin: 0 0 10px 0;
+            color: white;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dce5f0;
         }
 
         .table-container {
@@ -73,6 +83,7 @@
         .home {
             display: inline-block;
             margin-top: 25px;
+            margin-right: 15px;
             color: #315b91;
             text-decoration: none;
         }
@@ -80,6 +91,7 @@
         .home:hover {
             text-decoration: underline;
         }
+
     </style>
 </head>
 
@@ -87,8 +99,10 @@
 
 <div class="container">
 
-    <h1>Alle opphold</h1>
-    <p class="subtitle">Oversikt over registrerte opphold ved dyrepensjonatet</p>
+    <div class="header">
+        <h1>Alle opphold</h1>
+        <p>Oversikt over registrerte opphold ved dyrepensjonatet</p>
+    </div>
 
     <div class="table-container">
 
@@ -111,10 +125,23 @@
                     <td>{{ stay.stay_id }}</td>
                     <td><strong>{{ stay.pet_name }}</strong></td>
                     <td>{{ stay.owner_name }}</td>
-                    <td><span class="room">{{ stay.room_number }}</span></td>
+                    <td>
+                        <span class="room">{{ stay.room_number }}</span>
+                    </td>
                     <td>{{ stay.check_in }}</td>
                     <td>{{ stay.check_out }}</td>
-                    <td><a href="/edit/{{ stay.stay_id }}">Rediger</a></td>
+                    <td>
+                        <a href="/edit/{{ stay.stay_id }}">Rediger</a>
+
+                        <form method="POST"
+                              action="/delete/{{ stay.stay_id }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Er du sikker på at du vil slette dette oppholdet?');">
+
+                            <button type="submit">Slett</button>
+
+                        </form>
+                    </td>
                 </tr>
                 {% else %}
                 <tr>
@@ -128,6 +155,7 @@
     </div>
 
     <a class="home" href="/">← Tilbake til forsiden</a>
+    <a class="home" href="/add">Nytt opphold</a>
 
 </div>
 
