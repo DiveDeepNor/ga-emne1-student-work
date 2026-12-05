@@ -8,6 +8,8 @@ app.url_map.strict_slashes = False
 
 db = Database()
 
+
+# Route til Index / Hovedside
 @app.route("/")
 def index():
     return render_template(
@@ -16,6 +18,7 @@ def index():
     )
 
 
+# Route til About/ Om
 @app.route("/about")
 def about():
     return render_template(
@@ -24,6 +27,7 @@ def about():
     )
 
 
+# Route til Stays / Vis opphold
 @app.route("/stays")
 def stays():
     try:
@@ -36,14 +40,15 @@ def stays():
     return render_template("stays.html", rows=rows)
 
 
+# Route for å legge til et nytt opphold
 @app.route("/add", methods=["GET", "POST"])
 def add_stay():
-    # Bruker GET to open input field page:
+    # Bruker GET for å åpne input side
     if request.method == "GET":
         return render_template(
             "add_form.html", pets=db.get_pets(), rooms=db.get_rooms())
 
-    # Bruk POST til å hente data fra HTML-skjemaet:
+    # Bruk POST til å hente data fra HTML-skjemaet på input side
     form = request.form
 
     pet_id = form.get("pet_id", "")
@@ -92,7 +97,7 @@ def add_stay():
             error="Ugyldig ID. Velg et kjæledyr og et rom fra listene."
         ), 400
 
-    # Kontrollere at kjæledyr og rom finnes
+    # Kontrollerer at kjæledyr og rom finnes, samt at rom er ledig
     pets = db.get_pets()
     rooms = db.get_rooms()
 
@@ -132,7 +137,7 @@ def add_stay():
     ), 409
 
 
-
+# Route for å editere et eksisterende opphold.
 @app.route("/edit/<int:stay_id>", methods=["GET", "POST"])
 def edit_stay(stay_id):
 
@@ -144,7 +149,7 @@ def edit_stay(stay_id):
     pets = db.get_pets()
     rooms = db.get_rooms()
 
-    # GET: Vise eksisterende opphold
+    # Bruker GET for å vise eksisterende opphold
     if request.method == "GET":
         return render_template(
             "edit_stay.html",
@@ -153,7 +158,7 @@ def edit_stay(stay_id):
             rooms=rooms
         )
 
-    # POST: Hente data fra redigeringsskjemaet
+    # Bruker POST for å hente data fra redigeringsskjemaet
     form = request.form
 
     pet_id = form.get("pet_id", "")
@@ -171,7 +176,7 @@ def edit_stay(stay_id):
             error="Alle feltene må fylles ut."
         ), 400
 
-    # Kontrollere datoformat
+    # Kontrollerer datoformat
     try:
         check_in_date = date.fromisoformat(check_in)
         check_out_date = date.fromisoformat(check_out)
@@ -185,7 +190,7 @@ def edit_stay(stay_id):
             error="Ugyldig dato."
         ), 400
 
-    # Kontrollere datoenes rekkefølge
+    # Kontrollerer at utsjekk er etter insjekk
     if check_out_date <= check_in_date:
         return render_template(
             "edit_stay.html",
@@ -195,7 +200,7 @@ def edit_stay(stay_id):
             error="Utsjekksdato må være etter innsjekksdato."
         ), 400
 
-    # Konvertere ID til heltall
+    # Konverterer ID for pet og room til heltall
     try:
         pet_id = int(pet_id)
         room_id = int(room_id)
@@ -209,7 +214,7 @@ def edit_stay(stay_id):
             error="Ugyldig ID."
         ), 400
 
-    # Kontrollere at kjæledyr og rom finnes
+    # Kontrollerer at kjæledyr og rom finnes
     valid_pet_ids = {pet.pet_id for pet in pets}
     valid_room_ids = {room.room_id for room in rooms}
 
@@ -222,7 +227,7 @@ def edit_stay(stay_id):
             error="Ugyldig valg av kjæledyr eller rom."
         ), 400
 
-    # Oppdatere oppholdet i databasen
+    # Oppdaterer oppholdet i databasen
     try:
         result = db.update_stay(
             stay_id, pet_id, room_id, check_in_date, check_out_date
@@ -238,7 +243,7 @@ def edit_stay(stay_id):
             error="Kunne ikke oppdatere oppholdet."
         ), 503
 
-    # Kontrollere resultatet
+    # Sjekker resultatet
     if result:
         return redirect("/stays", code=303)
 
@@ -251,11 +256,11 @@ def edit_stay(stay_id):
     ), 409
 
 
+# Route for å slette et opphold
 @app.route("/delete/<int:stay_id>", methods=["POST"])
 def delete_stay(stay_id):
     try:
         deleted = db.delete_stay(stay_id)
-
 
     except Error:
         app.logger.exception("Delete query failed")

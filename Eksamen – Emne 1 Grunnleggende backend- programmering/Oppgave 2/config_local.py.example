@@ -3,5 +3,5 @@ DB_CONFIG = {
 "port": 3306,
 "user": "YOUR_DB_USER",
 "password": "YOUR_DB_PASSWORD",
-"database": "world"
+"database": "YOUR_DATABASE"
 }

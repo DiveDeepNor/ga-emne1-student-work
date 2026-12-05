@@ -21,7 +21,9 @@ Fremmednøkler (`FOREIGN KEY`) er brukt for å koble sammen tabellene:
 - `stays.pet_id` refererer til `pets.pet_id`.
 - `stays.room_id` refererer til `rooms.room_id`.
 
-Det er brukt `INT` for ID-felter, `VARCHAR` for tekstfelt, `DATE` for datoer og `DECIMAL(8,2)` for romprisene. Obligatoriske felt er definert med `NOT NULL`. Romnummer er definert som unikt med `UNIQUE`.
+Det er brukt `INT` for ID-felter, `VARCHAR` for tekstfelt, `DATE` for datoer og `DECIMAL(8,2)` for romprisene. 
+Obligatoriske felt er definert med `NOT NULL`. Romnummer er definert som unikt med `UNIQUE`.
+
 
 ## Eksempeldata
 
