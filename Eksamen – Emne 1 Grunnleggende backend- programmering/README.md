@@ -1,40 +1,40 @@
 # Dyrepensjonat – Flask og MySQL
 
-**Utviklet av:** Njaal Birkeland  
-**Utdanning:** Gokstad Akademiet  
-**Emne:** Grunnleggende backend-programmering  
-**Modul:** Python og database med Flask  
-**Semester:** Høst 2026
+Utviklet av: Njaal Birkeland  
+Emne: Emne 1 - Grunnleggende backend-programmering  
+Modul: Modul 3 - Python og database med Flask  
+Semester: Høst 2026
+
 
 ## 1. Prosjektbeskrivelse
 
-Prosjektet er utviklet som en del av eksamensoppgaven i Python og SQL høsten 2026.
-
-Formålet er å utvikle et enkelt administrasjonssystem for et dyrepensjonat. Applikasjonen skal gjøre det mulig å holde oversikt over kjæledyr og deres opphold, inkludert hvilket rom kjæledyret skal benytte og hvilke datoer oppholdet gjelder.
+Prosjektet er utviklet som eksamensoppgaven i Python og SQL høsten 2026.
+Formålet er å utvikle et enkelt administrasjonssystem for et dyrepensjonat. 
+Applikasjonen skal gjøre det mulig å holde oversikt over kjæledyr og deres opphold, 
+inkludert hvilket rom kjæledyret skal benytte og hvilke datoer oppholdet gjelder.
 
 Applikasjonen er utviklet med Python, Flask, MySQL og Jinja2.
 
 Systemet støtter følgende funksjoner:
-
 - Vise en oversikt over alle registrerte opphold.
 - Registrere nye opphold.
 - Redigere eksisterende opphold.
 - Slette opphold.
 - Kontrollere at rom ikke dobbeltbookes i samme tidsperiode.
 
+
 ## 2. Teknologier
 
 Prosjektet benytter følgende teknologier:
 
-| Teknologi | Bruksområde |
-|---|---|
-| Python | Programmeringsspråk |
-| Flask | Webapplikasjon og routing |
-| MySQL | Relasjonsdatabase |
-| mysql-connector-python | Tilkobling mellom Python og MySQL |
-| Jinja2 | Dynamisk innhold i HTML-maler |
-| HTML | Struktur og skjemaer |
-| CSS | Utforming og styling av nettsidene |
+Python: Generelt programmeringsspråk
+MySql: Database for lagring av data
+HTML: Visuell front-end
+CSS: Utforming og styling av front-end
+Jinja 2: Kobling mellom HTML og Python 
+Flask: Webapplikasjon og routing
+mysql-connector-python: Kobling mellom Python og MySQL
+
 
 ## 3. Filstruktur
 
@@ -48,6 +48,7 @@ dyrepensjonat/
 ├── models.py
 ├── database.sql
 ├── config_local.py
+├── config_local.py.example
 │
 └── templates/
     ├── index.html
@@ -63,7 +64,8 @@ dyrepensjonat/
 - `database.py`: Inneholder Database-klassen med metoder for å hente, registrere, oppdatere og slette data.
 - `models.py`: Inneholder Python-klassene som representerer dataobjektene.
 - `database.sql`: Oppretter databasen, tabellene og legger inn eksempeldata.
-- `config_local.py`: Inneholder tilkoblingsinformasjon til MySQL-databasen.
+- `config_local.py`: Inneholder tilkoblingsinformasjon til MySQL-databasen (sendes ikke til GIT)
+- `config_local.py.example`: Eksempel fil for å vise oppbygning til config_local.py (sendes til GIT)
 - `templates/`: Inneholder HTML-malene som brukes av Flask.
 
 ## 4. Installasjon og oppstart
@@ -100,6 +102,7 @@ python -m flask run --debug
 http://127.0.0.1:5000
 ```
 
+
 ## 5. Datamodell og database
 
 Databasen heter `dyrepensjonat` og består av fire tabeller:
@@ -108,35 +111,29 @@ Databasen heter `dyrepensjonat` og består av fire tabeller:
 
 Lagrer informasjon om eierne av kjæledyrene.
 
-| Kolonne | Datatype | Beskrivelse |
-|---|---|---|
-| owner_id | INT | Primærnøkkel, AUTO_INCREMENT |
-| name | VARCHAR(100) | Eierens navn |
-| phone | VARCHAR(20) | Telefonnummer |
-| email | VARCHAR(120) | E-postadresse |
+owner_id: INT | Primærnøkkel, AUTO_INCREMENT
+name: VARCHAR(100) | Eierens navn
+phone: VARCHAR(20) | Eierens telefonnummer
+email: VARCHAR(120) | Eierens epostadresse 
 
 ### Pets
 
 Lagrer informasjon om kjæledyrene.
 
-| Kolonne | Datatype | Beskrivelse |
-|---|---|---|
-| pet_id | INT | Primærnøkkel, AUTO_INCREMENT |
-| owner_id | INT | Fremmednøkkel til owners |
-| name | VARCHAR(80) | Kjæledyrets navn |
-| species | VARCHAR(40) | Dyreart |
-| breed | VARCHAR(80) | Rase |
+pet_id: INT | Primærnøkkel, AUTO_INCREMENT
+owner_id: INT | Fremmednøkkel til owners tabell
+name: VARCHAR(80)| Dyrets navn
+species: VARCHAR(40) | Dyrets art
+breed: VARCHAR(80) | Dyrets rase 
 
 ### Rooms
 
 Lagrer informasjon om rommene i dyrepensjonatet.
 
-| Kolonne | Datatype | Beskrivelse |
-|---|---|---|
-| room_id | INT | Primærnøkkel, AUTO_INCREMENT |
-| room_number | VARCHAR(10) | Romnummer |
-| room_type | VARCHAR(40) | Romtype |
-| daily_rate | DECIMAL(8,2) | Døgnpris |
+room_id: INT | Primærnøkkel, AUTO_INCREMENT
+room_number: VARCHAR(10) | Romnummer
+room_type: VARCHAR(40)| Romtype
+daily_rate: DECIMAL(8,2) | Døgnpris
 
 Romnummer er definert som UNIQUE for å sikre at hvert rom har et unikt nummer.
 
@@ -144,13 +141,11 @@ Romnummer er definert som UNIQUE for å sikre at hvert rom har et unikt nummer.
 
 Lagrer informasjon om oppholdene.
 
-| Kolonne | Datatype | Beskrivelse |
-|---|---|---|
-| stay_id | INT | Primærnøkkel, AUTO_INCREMENT |
-| pet_id | INT | Fremmednøkkel til pets |
-| room_id | INT | Fremmednøkkel til rooms |
-| check_in | DATE | Innsjekksdato |
-| check_out | DATE | Utsjekksdato |
+stay_id: INT | Primærnøkkel, AUTO_INCREMENT
+pet_id: INT | Fremmednøkkel til pets tabell
+room_id: INT | Fremmednøkkel til rooms tabell
+check_in : DATE | Innsjekksdato
+check_out : DATE | Utsjekksdato
 
 ### Relasjoner
 
@@ -175,17 +170,14 @@ Applikasjonen er organisert med egne Python-klasser og metoder.
 ### Database-klassen
 Databaseoperasjonene er samlet i klassen Database i database.py.
 Klassen inneholder følgende metoder:
-| Metode | Funksjon |
 
-| Metode      | Funksjon        |
-|-------------|-----------------|
-| get_stays() | Henter alle opphold med JOIN |
-| get_pets() | Henter alle kjæledyr |
-| get_rooms() | Henter alle rom |
-| get_stay() | Henter ett bestemt opphold |
-| add_stay() | Registrerer et nytt opphold |
-| update_stay() | Oppdaterer et eksisterende opphold |
-| delete_stay() | Sletter et opphold |
+get_stays(): Henter alle opphold med JOIN
+get_pets(): Henter alle kjæledyr
+get_rooms(): Henter alle rom 
+get_stay(): Henter ett bestemt opphold
+add_stay(): Registrerer et nytt opphold
+update_stay(): Oppdaterer et eksisterende opphold
+delete_stay(): Sletter et opphold 
 
 ### Modeller
 
@@ -207,11 +199,13 @@ Brukeren velger kjæledyr og rom fra nedtrekkslister og angir innsjekks- og utsj
 
 ### Read – Vise opphold
 
-Alle opphold vises i en tabell. Informasjon om kjæledyr, eier og rom hentes gjennom en SQL JOIN mellom relevante tabeller.
+Alle opphold vises i en tabell. Informasjon om kjæledyr, 
+eier og rom hentes gjennom en SQL JOIN mellom relevante tabeller.
 
 ### Update – Redigere opphold
 
-Brukeren kan åpne et eksisterende opphold og endre kjæledyr, rom eller datoer. Skjemaet viser de eksisterende verdiene som standard.
+Brukeren kan åpne et eksisterende opphold og endre kjæledyr, rom eller datoer. 
+Skjemaet viser de eksisterende verdiene som standard.
 
 ### Delete – Slette opphold
 
@@ -227,21 +221,21 @@ Brukeren kan slette et opphold fra oversikten. Systemet ber om bekreftelse før 
 
 Alle SQL-spørringer som mottar parametere bruker parameteriserte spørringer med %s som plassholdere.
 
+
 ## 7. Testtilfeller
 
 Applikasjonen er testet manuelt gjennom nettleseren og MySQL.
 
-|Nr. | Test | Forventet resultat | Faktisk resultat |
-|-------------|---|---|---|
-| 1 | Vise alle opphold | Alle opphold vises med kjæledyr, eier og rom | Bestått |
-| 2 | Registrere nytt opphold | Oppholdet lagres og vises i oversikten | Bestått |
-| 3 | Registrere overlappende opphold i samme rom | Registreringen avvises | Bestått |
-| 4 | Utsjekksdato før innsjekksdato | Brukeren får feilmelding | Bestått |
-| 5 | Ikke velge kjæledyr eller rom | Nettleseren hindrer innsending | Bestått |
-| 6 | Redigere eksisterende opphold | Endringene lagres i databasen | Bestått |
-| 7 | Slette eksisterende opphold | Oppholdet fjernes fra databasen | Bestått |
+Test 1: Vise alle opphold | Alle opphold vises med kjæledyr, eier og rom | Bestått
+Test 2: Registrere nytt opphold | Oppholdet lagres og vises i oversikten | Bestått
+Test 3: Registrere overlappende opphold i samme rom | Registreringen avvises | Bestått
+Test 4: Utsjekksdato før innsjekksdato | Brukeren får feilmelding | Bestått
+Test 5: Ikke velge kjæledyr eller rom | Nettleseren hindrer innsending | Bestått 
+Test 6: Redigere eksisterende opphold | Endringene lagres i databasen | Bestått 
+Test 7: Slette eksisterende opphold | Oppholdet fjernes fra databasen | Bestått
 
 Testene bekrefter at applikasjonens hovedfunksjonalitet fungerer som forventet.
+
 
 ## 8. Kjente begrensninger og mulige forbedringer
 
@@ -251,7 +245,6 @@ Mulige forbedringer ved videreutvikling:
 
 - Innlogging og brukeradministrasjon.
 - Bedre sikkerhet og tilgangskontroll.
-- CSRF-beskyttelse på skjemaene.
 - Mer omfattende automatisk testing.
 - Bedre håndtering av samtidige reservasjoner.
 - Mulighet for å administrere eiere, kjæledyr og rom direkte i applikasjonen.
@@ -261,6 +254,7 @@ etterfølgende INSERT i teorien gi en kappløpssituasjon.
 En produksjonsløsning bør derfor ha sterkere transaksjons- og låsemekanismer.
 
 Det er ikke avdekket funksjonsfeil i de gjennomførte manuelle testene.
+
 
 ## 9. KI-bruk
 
